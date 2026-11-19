@@ -1,0 +1,42 @@
+# Java
+backend/target/
+*.class
+*.jar
+*.war
+
+# Node
+frontend/node_modules/
+frontend/dist/
+**/*.tsbuildinfo
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+backend/logs/
+backend/uploads/
+uploads/
+
+# Uploads
+uploads/
+
+# Environment
+.env
+.env.*
+!.env.example
+*.env.local
+
+# Local service credentials
+**/service-account*.json
+**/firebase-adminsdk-*.json
+
+# Maven
+backend/.mvn/

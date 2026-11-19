@@ -1,0 +1,23 @@
+package com.discordclone.model.enums;
+
+public enum AuditActionType {
+    SERVER_CREATE,
+    SERVER_UPDATE,
+    SERVER_DELETE,
+    CHANNEL_CREATE,
+    CHANNEL_UPDATE,
+    CHANNEL_DELETE,
+    MEMBER_JOIN,
+    MEMBER_LEAVE,
+    MEMBER_KICK,
+    MEMBER_BAN,
+    MEMBER_UNBAN,
+    MEMBER_MUTE,
+    MEMBER_UNMUTE,
+    ROLE_CREATE,
+    ROLE_UPDATE,
+    ROLE_DELETE,
+    MESSAGE_DELETE,
+    MESSAGE_UPDATE,
+    USER_UPDATE
+}

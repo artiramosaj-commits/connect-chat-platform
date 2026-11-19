@@ -1,0 +1,19 @@
+package com.discordclone.model.enums;
+
+public enum PermissionType {
+    MANAGE_SERVER,
+    MANAGE_CHANNELS,
+    MANAGE_ROLES,
+    MANAGE_MESSAGES,
+    KICK_MEMBERS,
+    BAN_MEMBERS,
+    MUTE_MEMBERS,
+    SEND_MESSAGES,
+    READ_MESSAGES,
+    ATTACH_FILES,
+    ADD_REACTIONS,
+    USE_VOICE_CHAT,
+    MENTION_EVERYONE,
+    CREATE_INVITE,
+    VIEW_AUDIT_LOG
+}

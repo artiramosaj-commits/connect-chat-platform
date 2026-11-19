@@ -1,0 +1,63 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/discord_clone?cloudSqlInstance=${CLOUD_SQL_INSTANCE}&socketFactory=com.google.cloud.sql.postgres.SocketFactory
+    username: ${DATASOURCE_USERNAME}
+    password: ${DATASOURCE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      idle-timeout: 300000
+      connection-timeout: 20000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+app:
+  firebase:
+    config-path: ${FIREBASE_CONFIG_PATH:/etc/secrets/firebase-config.json}
+
+  gcp:
+    project-id: ${GCP_PROJECT_ID}
+
+  bigquery:
+    dataset: discord_clone
+
+  file:
+    upload-dir: /app/uploads
+
+  websocket:
+    allowed-origins: ${ALLOWED_ORIGINS:https://frontend-*.run.app}
+
+  cors:
+    allowed-origins: ${ALLOWED_ORIGINS:https://frontend-*.run.app}
+
+logging:
+  level:
+    root: INFO
+    com.discordclone: DEBUG
+  # Google Cloud Logging - use logback appender for GCP environment
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
