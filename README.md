@@ -1,59 +1,49 @@
 # Connect
 
-**Status: experimental prototype**
+**Experimental full-stack chat platform**
 
-I started Connect as a way to learn how a chat interface and a separate Java API can work together. The project has a React and TypeScript client and a Spring Boot backend.
+Connect pairs a React and TypeScript browser client with a Spring Boot API. The API serves REST endpoints and WebSocket connections for account, community, and messaging features. The code also includes an optional Gemini response path.
 
-The source includes accounts, servers, channels, messages, friends, direct conversations, notifications, and WebSocket handlers. These areas are present in the code, but they have not all been verified as complete user flows.
+## Implemented areas
 
-## How it is put together
+- Email and password registration, login, JWT access and refresh endpoints, profiles, and user search.
+- Server and channel management, membership, invitations, moderation endpoints, and message history.
+- Direct conversations, friend requests, reactions, pins, replies, mentions, and notifications.
+- WebSocket handlers for messages, typing indicators, and presence.
+- Local file uploads and responsive chat, dashboard, explore, and administration pages.
+- Optional Gemini responses, with local sample replies when no Gemini key is configured.
 
-1. The browser client sends requests to the Spring Boot API.
-2. The API handles accounts, chat data, and WebSocket events.
-3. H2 is used by the local Docker Compose setup. PostgreSQL settings exist for another Spring profile, but database migrations are not included.
-4. If a Gemini API key is configured, the backend can call Gemini. Without the key, it returns local sample replies. The live Gemini path was not verified during this review.
+These are source-visible capabilities; the main account and chat journeys do not yet have end-to-end test coverage.
 
-Connect is a chat prototype with an optional AI response path. It is not a finished AI assistant.
+## Architecture
+
+The Vite client proxies REST requests and WebSocket connections to the Spring Boot API. Spring Security and the application’s account tables support the default email/password flow. Docker Compose uses an in-memory H2 database under the `dev` profile; PostgreSQL settings exist for a separate profile, but database migration files are not included. Uploads use local storage mounted in Compose volumes.
+
+Gemini is optional. Firebase Admin and BigQuery integration code is also present, but requires external project configuration and credentials. These services are not needed for the standard local account flow.
 
 ## Run locally
 
-You’ll need Docker with the Compose plugin and a secure random value for JWT_SECRET.
+You’ll need Docker with the Compose plugin. Copy `.env.example` to `.env`, set `JWT_SECRET` to a fresh Base64-encoded 32-byte value (for example, `openssl rand -base64 32`), then start the app:
 
-1. Copy .env.example to .env.
-2. Set JWT_SECRET to a fresh Base64-encoded 32-byte value. For example, use openssl rand -base64 32.
-3. Start the app.
+```sh
+docker compose up --build
+```
 
-    docker compose up --build
+The client is available at <http://localhost:5173>. The API is at <http://localhost:8080>, with Swagger UI at <http://localhost:8080/swagger-ui/index.html>. H2 data is cleared when the backend restarts. Set `GEMINI_API_KEY` in `.env` to use the Gemini provider; otherwise, the app returns local sample replies.
 
-The client is available at http://localhost:5173. The API is at http://localhost:8080, and its Swagger page is at http://localhost:8080/swagger-ui/index.html.
+## Verification and follow-up
 
-The local setup uses an in-memory H2 database, so its records are cleared when the backend restarts. Do not treat this Compose setup as production-ready. To try Gemini, add GEMINI_API_KEY to .env. Keep credentials out of Git.
+The frontend build and lint passed during the portfolio review, as did Compose configuration and a local API health check. Maven compiled the backend, but no backend test cases were present. The live Gemini path was not verified.
 
-## Project folders
-
-- frontend contains the React app and Vite configuration.
-- backend contains the Spring Boot API, persistence models, and WebSocket handlers.
-- tests/k6 contains load-test scripts.
-- docs contains architecture and development notes.
-
-The original working folder also had separate notification and deployment experiments. They are not part of this repository’s checked local setup.
-
-## Checks and limits
-
-During preparation, the frontend build and lint passed, Docker Compose configuration passed, and the backend health endpoint returned UP in a local smoke run. Maven compiled the backend but found no backend test cases. The k6 scripts were not run.
-
-Before using this beyond local experimentation, address these items:
-
-- Add and run end-to-end tests for the main account and chat flows.
-- Add database migrations before relying on PostgreSQL.
-- Move WebSocket authentication out of the URL query parameter.
-- Verify the optional Gemini provider path and its error handling.
-- Configure external credentials before using the Firebase or BigQuery integration code.
-
-See [Development](docs/DEVELOPMENT.md), [Features](docs/FEATURES.md), and the [roadmap](docs/ROADMAP.md).
+Before using real accounts, review the authentication flow: browser tokens are stored in local storage, and WebSocket clients currently send the access token as a query parameter. Add database migrations and end-to-end coverage for the primary chat flows. See [Architecture](docs/ARCHITECTURE.md), [Features](docs/FEATURES.md), and [Development](docs/DEVELOPMENT.md).
 
 ## Technologies
 
-React and TypeScript build the browser interface. Spring Boot and Java provide the API. Spring Security handles authentication, and WebSockets carry live chat events. H2 is used in local Compose. Gemini is optional and falls back to sample responses when it is not configured.
+| Technology | Role |
+| --- | --- |
+| React, TypeScript, Vite | Browser interface and development server |
+| Spring Boot, Java, Spring Security | REST API, authentication, and application logic |
+| WebSockets | Live messaging, typing, and presence events |
+| H2, PostgreSQL | In-memory local database and a separately configured database profile |
+| Gemini | Optional server-side response provider |
 
-No license file is included.
