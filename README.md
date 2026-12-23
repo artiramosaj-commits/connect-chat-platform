@@ -1,69 +1,59 @@
 # Connect
 
-Connect is a full-stack community chat prototype with a React and TypeScript client and a Spring Boot API. It brings together account flows, servers and channels, messaging, friends, direct conversations, and optional AI responses.
+**Status: experimental prototype**
 
-## Features
+I started Connect as a way to learn how a chat interface and a separate Java API can work together. The project has a React and TypeScript client and a Spring Boot backend.
 
-- Email and password registration, login, access tokens, and refresh tokens
-- Servers, channels, invitations, roles, and moderation flows
-- Channel messages, direct messages, reactions, pins, mentions, and file uploads
-- Friend requests, notifications, and user dashboards
-- WebSocket handlers for messages, typing, and presence
-- Optional Gemini API integration; local sample replies are used when no API key is configured
-- Local development database with H2; PostgreSQL settings are provided separately
+The source includes accounts, servers, channels, messages, friends, direct conversations, notifications, and WebSocket handlers. These areas are present in the code, but they have not all been verified as complete user flows.
 
-These are features present in the source. The repository does not include an end-to-end test suite, so the list should not be read as a claim that every flow has been verified across browsers and deployment environments.
+## How it is put together
 
-## Technology
+1. The browser client sends requests to the Spring Boot API.
+2. The API handles accounts, chat data, and WebSocket events.
+3. H2 is used by the local Docker Compose setup. PostgreSQL settings exist for another Spring profile, but database migrations are not included.
+4. If a Gemini API key is configured, the backend can call Gemini. Without the key, it returns local sample replies. The live Gemini path was not verified during this review.
 
-- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Zustand
-- **Backend:** Java 21, Spring Boot 3.2, Spring Security, Spring Data JPA, WebSockets
-- **Data:** H2 for the development profile; PostgreSQL configuration for a separate profile
-- **Integrations:** Gemini API (optional), Firebase Admin and BigQuery integration code
-- **Local runtime:** Docker Compose
+Connect is a chat prototype with an optional AI response path. It is not a finished AI assistant.
 
-## Run locally with Docker Compose
+## Run locally
 
-Requirements: Docker with the Compose plugin, and OpenSSL or another secure random generator.
+You’ll need Docker with the Compose plugin and a secure random value for JWT_SECRET.
 
-1. Copy `.env.example` to `.env`.
-2. Generate a fresh Base64-encoded 32-byte value with `openssl rand -base64 32` and use it for `JWT_SECRET` in `.env`.
-3. Run `docker compose up --build`.
-4. Open the client at [http://localhost:5173](http://localhost:5173). The API is available at [http://localhost:8080](http://localhost:8080), with interactive documentation at [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html).
+1. Copy .env.example to .env.
+2. Set JWT_SECRET to a fresh Base64-encoded 32-byte value. For example, use openssl rand -base64 32.
+3. Start the app.
 
-The Compose setup uses the development profile and an in-memory H2 database. Database records are cleared when the backend restarts. Uploads and logs use Docker volumes. Do not use this development setup as a production deployment.
+    docker compose up --build
 
-To enable live Gemini responses, set `GEMINI_API_KEY` in `.env`. Without it, the assistant uses local sample responses and labels them as simulated. The model can be selected with `GEMINI_MODEL`.
+The client is available at http://localhost:5173. The API is at http://localhost:8080, and its Swagger page is at http://localhost:8080/swagger-ui/index.html.
 
-## Project structure
+The local setup uses an in-memory H2 database, so its records are cleared when the backend restarts. Do not treat this Compose setup as production-ready. To try Gemini, add GEMINI_API_KEY to .env. Keep credentials out of Git.
 
-```text
-frontend/   React application and Vite development server
-backend/    Spring Boot API, persistence models, and WebSocket handlers
-tests/k6/   k6 load-test scripts (not run as part of the checks below)
-docs/       Architecture, feature notes, development checks, and roadmap
-```
+## Project folders
 
-This curated repository focuses on the application. Experimental MCP scripts, the standalone notifications service, and Terraform/Helm/GCP deployment manifests from the original working folder were not included because they are separate from the verified Compose path.
+- frontend contains the React app and Vite configuration.
+- backend contains the Spring Boot API, persistence models, and WebSocket handlers.
+- tests/k6 contains load-test scripts.
+- docs contains architecture and development notes.
 
-## Checks performed
+The original working folder also had separate notification and deployment experiments. They are not part of this repository’s checked local setup.
 
-- `npm run build` in `frontend/`: passed
-- `npm run lint` in `frontend/`: passed
-- `mvn test` in `backend/`: passed compilation; no backend test source files are present, so no test cases ran
-- `docker compose config --quiet`: passed
-- Backend smoke start with a temporary JWT secret and H2: `/actuator/health` returned `UP`
+## Checks and limits
 
-The backend compile still reports Lombok builder warnings in `User.java` and unchecked-operation warnings in `AiService.java`. See [Development](docs/DEVELOPMENT.md) and [Roadmap](docs/ROADMAP.md) for remaining work.
+During preparation, the frontend build and lint passed, Docker Compose configuration passed, and the backend health endpoint returned UP in a local smoke run. Maven compiled the backend but found no backend test cases. The k6 scripts were not run.
 
-## Current limitations
+Before using this beyond local experimentation, address these items:
 
-- PostgreSQL is configured for the `prod` Spring profile, but migration scripts are not included; the Compose setup therefore uses H2.
-- WebSocket clients currently send their JWT in a query parameter. Review and move authentication to a safer handshake mechanism before production use.
-- Gemini uses the `generateContent` endpoint. Google now describes the Interactions API as the default for new work and `generateContent` as legacy, though it remains supported. See the [official migration guide](https://ai.google.dev/gemini-api/docs/migrate-to-interactions).
-- Firebase and BigQuery require external credentials and configuration. They are not required for the local development path.
-- No screenshots are included because the available local view requires an account and the app has no safe seeded demo account.
+- Add and run end-to-end tests for the main account and chat flows.
+- Add database migrations before relying on PostgreSQL.
+- Move WebSocket authentication out of the URL query parameter.
+- Verify the optional Gemini provider path and its error handling.
+- Configure external credentials before using the Firebase or BigQuery integration code.
 
-## License
+See [Development](docs/DEVELOPMENT.md), [Features](docs/FEATURES.md), and the [roadmap](docs/ROADMAP.md).
 
-No license is declared yet. Ask the author before reusing or redistributing the code.
+## Technologies
+
+React and TypeScript build the browser interface. Spring Boot and Java provide the API. Spring Security handles authentication, and WebSockets carry live chat events. H2 is used in local Compose. Gemini is optional and falls back to sample responses when it is not configured.
+
+No license file is included.
